@@ -4,16 +4,21 @@ set -euo pipefail
 
 # Arkhe shoulder federation verification
 # Usage: ./scripts/verify.sh ark:99999/s7...
+# Override EXPECTED_NAAN and EXPECTED_SHOULDER
+# to verify identifiers under other namespaces.
 
 SOL_RESOLVER="${SOL_RESOLVER:-http://localhost:8258}"
 TERRA_RESOLVER="${TERRA_RESOLVER:-http://localhost:8358}"
 EXPECTED_TARGET="${EXPECTED_TARGET:-https://example.org/federation-test}"
+EXPECTED_NAAN="${EXPECTED_NAAN:-99999}"
+EXPECTED_SHOULDER="${EXPECTED_SHOULDER:-/s7}"
 
 ARK="${1:-}"
+EXPECTED_PREFIX="ark:${EXPECTED_NAAN}${EXPECTED_SHOULDER}"
 
-if [[ ! "$ARK" =~ ^ark:99999/s7[a-zA-Z0-9]+$ ]]; then
-    echo "[FAIL] Supply a valid test ARK under 99999/s7"
-    echo "Usage: $0 ark:99999/s7..."
+if [[ ! "$ARK" =~ ^"$EXPECTED_PREFIX"[a-zA-Z0-9]+$ ]]; then
+    echo "[FAIL] Supply a valid test ARK under ${EXPECTED_NAAN}${EXPECTED_SHOULDER}"
+    echo "Usage: $0 ${EXPECTED_PREFIX}..."
     exit 1
 fi
 
@@ -67,6 +72,11 @@ echo "========================================"
 echo "ARKHE FEDERATION VERIFICATION"
 echo "========================================"
 echo "ARK: $ARK"
+echo "Expected NAAN:     $EXPECTED_NAAN"
+echo "Expected shoulder: $EXPECTED_SHOULDER"
+echo "Sol resolver:      $SOL_RESOLVER"
+echo "Terra resolver:    $TERRA_RESOLVER"
+echo "Expected target:   $EXPECTED_TARGET"
 echo
 
 check_redirect \
