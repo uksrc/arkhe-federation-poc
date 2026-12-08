@@ -1,5 +1,5 @@
 
-name: arkhe-federation-experimental
+name: ${COMPOSE_PROJECT_NAME:-arkhe-federation-poc}
 
 services:
 
@@ -38,7 +38,7 @@ services:
       - -c
       - "alembic upgrade head && exec uvicorn arkhe.app:create_app --factory --host 0.0.0.0 --port 8000"
     ports:
-      - "127.0.0.1:8657:8000"
+      - "127.0.0.1:${SOL_MINTER_PORT:-8257}:8000"
 
   sol-resolver:
     image: arkhe:federation-poc
@@ -54,7 +54,7 @@ services:
       - -c
       - "exec uvicorn arkhe.app:create_app --factory --host 0.0.0.0 --port 8000"
     ports:
-      - "127.0.0.1:8658:8000"
+      - "127.0.0.1:${SOL_RESOLVER_PORT:-8258}:8000"
 
   # ==========================================
   # TERRA INSTALLATION
@@ -89,7 +89,7 @@ services:
       - -c
       - "alembic upgrade head && exec uvicorn arkhe.app:create_app --factory --host 0.0.0.0 --port 8000"
     ports:
-      - "127.0.0.1:8757:8000"
+      - "127.0.0.1:${TERRA_MINTER_PORT:-8357}:8000"
 
   terra-resolver:
     image: arkhe:federation-poc
@@ -105,7 +105,7 @@ services:
       - -c
       - "exec uvicorn arkhe.app:create_app --factory --host 0.0.0.0 --port 8000"
     ports:
-      - "127.0.0.1:8758:8000"
+      - "127.0.0.1:${TERRA_RESOLVER_PORT:-8358}:8000"
 
 volumes:
   sol_pgdata:

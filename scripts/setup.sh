@@ -8,23 +8,13 @@ set -euo pipefail
 # This script is intended for the synthetic PoC
 # namespace, not a production Arkhe installation.
 
-ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+source "$SCRIPT_DIR/config.sh"
 
 NAAN="99999"
 ORG="Federation Organisation"
 COMMITMENT="permanent-dynamic"
-TERRA_MINTER="${TERRA_MINTER:-http://localhost:8357}"
-TERRA_RESOLVER="${TERRA_RESOLVER:-http://localhost:8358}"
-SOL_RESOLVER="${SOL_RESOLVER:-http:localhost:8258}"
-
-
-compose() {
-    (
-        cd "$ROOT"
-        docker compose --env-file .env \
-            -f compose/compose.yaml "$@"
-    )
-}
 
 arkhe() {
     local service="$1"
@@ -306,20 +296,14 @@ echo "======================================"
 echo "ARKHE FEDERATION SETUP"
 echo "======================================"
 
-command -v docker >/dev/null ||
-    fail "Docker is not installed"
+load_config || fail "Deployment configuration failed"
+
+print_config
+echo
 
 command -v curl >/dev/null ||
     fail "curl is required"
 
-command -v jq >/dev/null ||
-    fail "jq is required"
-
-[[ -f "$ROOT/.env" ]] ||
-    fail "Missing .env file"
-
-compose config --quiet ||
-    fail "Invalid Compose configuration"
 
 # Check both installations before making changes.
 for service in sol-minter terra-minter; do
@@ -345,21 +329,6 @@ ensure_delegation /s8
 # 4. Verify advertised delegation independently.
 verify_delegation /s7
 verify_delegation /s8
-
-echo
-echo "======================================"
-echo "SETUP COMPLETE"
-echo "======================================"
-echo "NAAN:           $NAAN"
-echo "Organisation:   $ORG"
-echo "Commitment:     $COMMITMENT"
-echo "Shoulders:      /s7 /s8"
-echo "Sol resolver:   $SOL_RESOLVER"
-echo "Terra minter:   $TERRA_MINTER"
-echo "Terra resolver: $TERRA_RESOLVER"
-echo
-echo "Next: configure minting clients"
-echo "and execute federation tests"
 
 echo
 echo "======================================"
