@@ -10,10 +10,11 @@ set -euo pipefail
 # Supply a request_id to repeat an idempotency test.
 # Otherwise, a unique request_id is generated.
 
-TERRA_MINTER="${TERRA_MINTER:-http://localhost:8357}"
-EXPECTED_TARGET="${EXPECTED_TARGET:-https://example.org/federation-test}"
-
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+source "$SCRIPT_DIR/config.sh"
+
+EXPECTED_TARGET="${EXPECTED_TARGET:-https://example.org/federation-test}"
 
 pass() {
     echo "[PASS] $1"
@@ -33,6 +34,12 @@ done
 [[ -x "$SCRIPT_DIR/verify.sh" ]] ||
     fail "verify.sh not found or not executable"
 
+# Load the selected deployment configuration.
+load_config || fail "Deployment configuration failed"
+
+print_config
+echo
+
 # Obtain the API key without embedding it in the script.
 if [[ -z "${TERRA_API_KEY:-}" ]]; then
     [[ -t 0 ]] ||
@@ -46,7 +53,7 @@ fi
 [[ -n "$TERRA_API_KEY" ]] ||
     fail "No API key supplied"
 
-echo "[INFO] API key recieved"
+echo "[INFO] API key received"
 
 # Generate a unique request ID unless one was supplied.
 if (( $# > 1 )); then
@@ -116,6 +123,8 @@ echo
 echo "Running federation verification..."
 echo
 
+EXPECTED_NAAN=99999 \
+EXPECTED_SHOULDER=/s7 \
 EXPECTED_TARGET="$EXPECTED_TARGET" \
     "$SCRIPT_DIR/verify.sh" "$ARK" ||
     fail "Federation verification failed"
