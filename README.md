@@ -183,3 +183,34 @@ Never run `docker compose down -v` unless you deliberately intend to delete that
 This PoC documents Arkhe's namespace federation; it does not address research metadata interchange, replica management, scheduling, or production persistent-identifier governance. Names and NAANs are synthetic examples.
 
 The **repository's own** `LICENSE` governs its original configuration, scripts and documentation. Arkhe is a separate upstream project: consult [its repository](https://github.com/RCOSDP/arkhe) for its licence and documentation. A pinned upstream dependency does not imply this repository maintains or controls Arkhe.
+
+## Advanced Federation
+
+The advanced federation experiments extend the original
+proof of concept to investigate delegated minting,
+independent authentication boundaries, authority isolation
+and reproducible deployment across separate Arkhe
+installations.
+
+The delegated minting milestone demonstrates client-mediated
+minting delegation, independent issuance ledgers and
+federated resolution, supported by automated acceptance
+tests and independent deployment validation.
+
+### Advanced Documentation
+
+- [Advanced Federation Architecture](docs/advanced-federation.md)
+  — Federation topology, architectural boundaries and
+  delegated minting behaviour.
+- [Deployment and Operation](docs/advanced-operation.md)
+  — Configuration, principal registration, credential
+  management and test execution.
+- [Test Catalogue](docs/advanced-test-catalogue.md)
+  — Test objectives, acceptance criteria and observed results.
+- [Milestone Closure](docs/advanced-closure.md)
+  — Validated capabilities, experimental limitations and
+  outstanding investigations.
+
+These experiments support the continued evaluation of Arkhe
+as persistent identifier infrastructure. They do not
+constitute production acceptance.
